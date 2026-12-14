@@ -1,5 +1,5 @@
-# Local PostgreSQL for FleetIQ (development, or a site server where data must stay on-premises).
-# Start: docker compose up -d   Then: DATABASE_URL=postgres://fleetiq:<password>@localhost:5432/fleetiq
+# Local PostgreSQL for FleetIQ: on Stephan's laptop now, on the mine server later.
+# Settings come from .env (copy .env.example). Start with: npm run db:start
 services:
   db:
     image: postgres:16
@@ -7,11 +7,11 @@ services:
     environment:
       POSTGRES_DB: fleetiq
       POSTGRES_USER: fleetiq
-      POSTGRES_PASSWORD: ${FLEETIQ_DB_PASSWORD:?set FLEETIQ_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${FLEETIQ_DB_PASSWORD:?set FLEETIQ_DB_PASSWORD in .env}
+    # Only this computer can connect, not the network.
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - fleetiq-db:/var/lib/postgresql/data
-      - ./db/migrations:/docker-entrypoint-initdb.d:ro
 volumes:
   fleetiq-db:

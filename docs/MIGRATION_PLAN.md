@@ -1,6 +1,6 @@
 # Vantyx FleetIQ: Migration Plan (off Base44)
 
-Status: DRAFT for Stephan's review, 14 Dec 2026. Nothing has been changed in Base44.
+Status: updated 14 Dec 2026 for local-first development (Stephan). Nothing has been changed in Base44.
 Source: Base44 app "FleetIQ" (id 6b1f75d3cd0da790926c2e0d), branch main.
 
 ## Guiding rules
@@ -19,7 +19,14 @@ Source: Base44 app "FleetIQ" (id 6b1f75d3cd0da790926c2e0d), branch main.
 | Scheduler | Base44 workflow, hourly cron calling /api/schedules-generate | In-process job runner (pg-boss) on the same database |
 | File import | Base44 Core.ExtractDataFromUploadedFile (AI extraction) | Deterministic CSV/XLSX parser (SheetJS) |
 | Realtime | Base44 entity subscribe | Postgres LISTEN/NOTIFY over Server-Sent Events, or 30 s polling (already used by the wall) |
-| Hosting | Base44 cloud | Docker image: runs in any cloud or on a mine-site server |
+| Hosting | Base44 cloud | Stephan's laptop first (local PostgreSQL in Docker), then a Docker package on a mine server. Cloud postponed. |
+
+## Deployment path (Stephan, 14 Dec 2026)
+1. Run FleetIQ locally on Stephan's laptop with a local PostgreSQL (Docker). Setup steps: `docs/LOCAL_SETUP.md`.
+2. Test and validate outside Base44 on the laptop.
+3. Package it with Docker deployment scripts.
+4. Once stable and validated, move the whole solution to a mine server.
+Cloud hosting is not decided and not planned until operational testing has passed.
 
 Why: the frontend and business logic are already plain React/JS. About 20 files touch Base44, all through the same small set of entity calls, so a thin data-access layer that mimics `entities.X.filter/get/create/update/bulkCreate` lets ~95% of the code move without rewriting.
 
@@ -55,42 +62,46 @@ Why: the frontend and business logic are already plain React/JS. About 20 files 
 - Rollback: Base44 remains the system of record until Phase 9 cut-over.
 - Not done yet: a real export (needs an admin sign-in to Base44) and a real database. Tested on a throwaway database with test data only.
 
-## Phase 5: Frontend migration
-- Replace `src/api/base44Client.js`, `AuthContext`, `AuthGate` and the two realtime/read calls with the new API.
-- Keep every page, component and route as is. Fix only the defects listed in CURRENT_STATUS.md, each behind a test.
-- Align brand tokens to the Vantyx palette exactly (#0B0D10 / #14181D / #1C2229 / #FF7518 / #B8BEC5); today orange is ~#F26A1B.
-- Exit: visual comparison of each page against Base44 screenshots; responsive check on 1366 px, 1920 px video wall and tablet.
+## Phase 5: Run FleetIQ fully on the laptop
+Today the app still signs in through Base44 and runs on the Cloudflare Worker runtime, so it cannot run on its own yet. This phase makes it run on the laptop with no Base44 at all.
+- Run the server on Node 22 instead of the Cloudflare Worker (`npm run dev` and `npm start` on the laptop).
+- Local sign-in: Better Auth with email/password and TOTP MFA, password policy (port `passwordPolicy.js`). Roles `admin` and `user` as today.
+- Replace `src/api/base44Client.js`, `AuthContext`, `AuthGate` and the realtime calls; the pages fall back to their 30 s refresh.
+- Hourly schedule generation runs inside the app (pg-boss) instead of the Base44 workflow.
+- Spreadsheet import of delay codes with a plain XLSX parser instead of Base44 AI extraction.
+- Keep every page, component and route as is.
+- Exit: Stephan signs in on the laptop, books and closes delays, and sees the dashboards on the copied data.
 
-## Phase 6: Authentication and security
-- Better Auth: email/password, TOTP MFA, password policy (port `passwordPolicy.js`), session cookies, optional Entra ID SSO.
-- Roles: keep `admin` and `user`; add `supervisor` and `viewer` only if Stephan approves.
-- Enforce authorisation server-side in every function (today the server uses the service role, so entity RLS rules are bypassed):
-  - site access checked against `user_site_access` on every call;
+## Phase 6: Permissions and security
+- Enforce authorisation on the server in every function (today the service role bypasses the entity rules):
   - correct/close delay: creator, supervisor or admin;
   - admin-only: equipment, categories, codes, shifts, schedules, KPI rules, schedule generation;
   - notifications scoped by site; "mark read" per user, not global.
-- Postgres RLS on `company_id` as a second line of defence.
-- Exit: permission test matrix passes (role x action x site x company).
+- Site access per user (`user_site_access`); Postgres row-level security on `company_id` as a second line of defence.
+- Exit: permission test matrix passes (role x action x site).
 
-## Phase 7: Testing and validation
-- Run the readiness test groups A to G from TESTING-READINESS.md on the new platform.
-- Calculation sign-off pack: worked examples for availability, utilisation, MTTR, MTBF, external treatment options, shift boundaries across midnight.
-- Parallel run: control room books on Base44 (system of record) while a script replays bookings into the new platform; compare shift KPIs for at least 5 consecutive days.
+## Phase 7: Testing and validation on the laptop
+- Run the readiness test groups A to G from TESTING-READINESS.md.
+- Calculation sign-off pack: worked examples for availability, utilisation, MTTR, MTBF, external treatment, shifts across midnight.
+- Side-by-side run: the control room keeps booking on Base44 (system of record); re-copy the data daily (`data:export` + `data:import`) and compare shift KPIs for at least 5 consecutive days.
+- Brand check: align colours to the Vantyx palette (#0B0D10 / #14181D / #1C2229 / #FF7518 / #B8BEC5); responsive check on 1366 px, 1920 px video wall and tablet.
 - Exit: Stephan signs off calculations and permissions.
 
-## Phase 8: Commercial hardening
-- Company onboarding (company, sites, users, licences), per-company configuration.
-- Audit trail on every write, immutable (no update/delete for non-admins; no delete at all in production).
-- Backups: daily Postgres dumps with 30-day retention plus point-in-time recovery; restore drill.
-- Observability: structured logs, error capture (port `error-capture.server.js`), uptime check.
-- Native XLSX export, PDF shift report.
-- Licensing hooks: machine count per company, feature flags per plan.
+## Phase 8: Docker deployment scripts
+- One `docker compose up` starts the app and its database; the app updates the tables on start-up (`db:migrate`).
+- Scripts for backup (daily `pg_dump`, 30-day retention), restore, and update to a new version. Restore drill done on the laptop.
+- Health check, logs to file, configuration through `.env` only.
+- Exit: Stephan installs it from scratch on a second machine using only the written steps.
 
-## Phase 9: Deployment readiness
-- Docker image, health check, environment-variable configuration, migration runner on start-up.
-- Environments: dev, staging, production. CI: lint, test, build on every push.
-- Cut-over runbook: freeze Base44 writes, final export/import, reconcile, switch users, keep Base44 read-only for 30 days as fallback.
+## Phase 9: Move to the mine server
+- Install runbook for the mine server (Docker, firewall, HTTPS certificate, backups to a second disk or site backup system).
+- Cut-over: freeze Base44 bookings, final export/import, reconcile, switch users, keep Base44 read-only for 30 days as fallback.
 - Exit: Stephan approves go-live.
+
+## Later (after operational testing): commercial hardening and hosting
+- Cloud or multi-site hosting decision.
+- Company onboarding, per-company configuration, licensing hooks.
+- Immutable audit trail, point-in-time recovery, monitoring, native XLSX export, PDF shift report.
 
 ## Main risks
 | Risk | Mitigation |

@@ -2,7 +2,7 @@
 
 Mining fleet performance management: breakdown and delay booking, live fleet status, availability, utilisation and reliability reporting. Vantyx Systems. See What Others Miss.
 
-This repository is the migration of FleetIQ off Base44 to an independent PostgreSQL + Docker platform. Read `docs/` first:
+This repository is the migration of FleetIQ off Base44 to an independent PostgreSQL + Docker platform. Setting up on a laptop: follow `docs/LOCAL_SETUP.md`. Read `docs/` first:
 
 - `docs/PROJECT_CONTEXT.md`: what FleetIQ is and who uses it
 - `docs/ARCHITECTURE.md`: how it is built today
@@ -18,10 +18,10 @@ npm ci
 npm test        # unit tests; set TEST_DATABASE_URL to also run the PostgreSQL tests (it wipes that database)
 npm run build   # production build
 npm run db:schema   # regenerate db/migrations/001_init.sql from base44/entities
-npm run data:export -- data/export/today   # copy Base44 data to snapshot files (read-only, needs BASE44_APP_ID + BASE44_TOKEN)
-npm run data:import -- data/export/today   # load a snapshot into DATABASE_URL and check it row by row
-docker compose up -d                      # local PostgreSQL (needs FLEETIQ_DB_PASSWORD)
-psql "$DATABASE_URL" -f db/migrations/001_init.sql   # create the tables
+npm run db:start    # local PostgreSQL in Docker (settings in .env, see .env.example)
+npm run db:migrate  # create or update the tables
+npm run data:export -- data/export/latest   # copy Base44 data to snapshot files (read-only)
+npm run data:import -- data/export/latest   # load a snapshot and check it row by row
 ```
 
 Set `FLEETIQ_DATA_BACKEND=postgres` and `DATABASE_URL` (see `.env.example`) to run on PostgreSQL. Without it the app uses Base44.

@@ -1,5 +1,5 @@
 # FleetIQ: Current Status (14 Dec 2026)
-Phases 1 to 3 complete. Phase 4 data move scripts in review as PR 3; waiting for a PostgreSQL database to run them on real data.
+Phases 1 to 3 complete. Phase 4 data move scripts in review as PR 3; next step is running them on Stephan's laptop.
 
 ## Done in Phase 2
 - Full source exported read-only from Base44 (196 files), committed unchanged as the first commit on `main` (825cbfc). report.xlsx excluded (real site data).
@@ -18,9 +18,9 @@ Phases 1 to 3 complete. Phase 4 data move scripts in review as PR 3; waiting for
 - Tested on a throwaway database: 2,500 test delay records exported over 3 pages and imported twice with no duplicates; a changed snapshot file is refused. 6 new tests.
 
 ## Not yet on PostgreSQL (by design)
-- Login is still Base44 (Phase 6).
-- Delay-code file import uses Base44 AI extraction; on Postgres it reports "not available yet" until a spreadsheet parser replaces it (Phase 6).
-- Hourly scheduler still runs as a Base44 workflow; the Docker scheduler comes with auth (Phase 6/9).
+- Login is still Base44 (Phase 5).
+- Delay-code file import uses Base44 AI extraction; on Postgres it reports "not available yet" until a spreadsheet parser replaces it (Phase 5).
+- Hourly scheduler still runs as a Base44 workflow; it moves into the app in Phase 5.
 - Live repaint on bookings uses Base44 realtime; on Postgres the pages fall back to their 30 s refresh.
 
 ## Open defects (not fixed yet)
@@ -37,4 +37,5 @@ Phases 1 to 3 complete. Phase 4 data move scripts in review as PR 3; waiting for
 The app still runs on Base44 and still reads/writes Base44 data. Base44 has not been changed. The fixes above apply to this repo only until cut-over.
 
 ## Next
-Set up a PostgreSQL database (recommendation in DECISIONS.md), then run the export and import on real data.
+1. Stephan follows `docs/LOCAL_SETUP.md` to start the local database and copy the real data into it.
+2. Phase 5: make the app run fully on the laptop (Node server and local sign-in).
