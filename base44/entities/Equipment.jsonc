@@ -1,0 +1,145 @@
+{
+  "type": "object",
+  "name": "Equipment",
+  "properties": {
+    "machine_no": {
+      "type": "string",
+      "description": "Unique machine number, e.g. DT-07"
+    },
+    "site_code": {
+      "type": "string"
+    },
+    "category_code": {
+      "type": "string"
+    },
+    "category_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "manufacturer": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    },
+    "operational_area": {
+      "type": "string"
+    },
+    "commissioning_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "lifecycle_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    },
+    "reporting_include": {
+      "type": "boolean",
+      "default": true
+    },
+    "live_status": {
+      "type": "string",
+      "enum": [
+        "operating",
+        "available",
+        "breakdown",
+        "delay",
+        "external",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red",
+        "yellow",
+        "purple",
+        "gray"
+      ],
+      "default": "available"
+    },
+    "live_delay_reason": {
+      "type": "string"
+    },
+    "live_delay_start": {
+      "type": "string"
+    },
+    "current_delay_id": {
+      "type": "string"
+    },
+    "engine_hours": {
+      "type": "number",
+      "default": 0,
+      "description": "Latest engine hour reading"
+    },
+    "operator_name": {
+      "type": "string",
+      "description": "Operator currently in production on this machine"
+    },
+    "operator_number": {
+      "type": "string",
+      "description": "Company number of the operator in production"
+    },
+    "production_start": {
+      "type": "string",
+      "description": "When the current production session started"
+    },
+    "current_session_id": {
+      "type": "string"
+    },
+    "is_starter": {
+      "type": "boolean",
+      "default": false
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "machine_no",
+    "category_code"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

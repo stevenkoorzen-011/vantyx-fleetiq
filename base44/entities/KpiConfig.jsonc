@@ -1,0 +1,144 @@
+{
+  "type": "object",
+  "name": "KpiConfig",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "default": "site"
+    },
+    "site_code": {
+      "type": "string"
+    },
+    "site_name": {
+      "type": "string",
+      "default": "Surface Processing Operations"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Africa/Johannesburg"
+    },
+    "scheduled_hours_mode": {
+      "type": "string",
+      "enum": [
+        "calendar",
+        "shift"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "calendar"
+    },
+    "planned_maintenance_treatment": {
+      "type": "string",
+      "enum": [
+        "availability_loss",
+        "exclude"
+      ],
+      "enumColors": [
+        "red",
+        "gray"
+      ],
+      "default": "availability_loss"
+    },
+    "procedural_treatment": {
+      "type": "string",
+      "enum": [
+        "utilisation_loss",
+        "exclude"
+      ],
+      "enumColors": [
+        "yellow",
+        "gray"
+      ],
+      "default": "utilisation_loss"
+    },
+    "external_treatment": {
+      "type": "string",
+      "enum": [
+        "external_separate",
+        "availability_loss",
+        "exclude"
+      ],
+      "enumColors": [
+        "purple",
+        "red",
+        "gray"
+      ],
+      "default": "external_separate"
+    },
+    "exclude_inactive_equipment": {
+      "type": "boolean",
+      "default": true
+    },
+    "operational_areas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "departments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "breakdown_alert_minutes": {
+      "type": "number",
+      "default": 240
+    },
+    "external_alert_minutes": {
+      "type": "number",
+      "default": 180
+    },
+    "repeat_breakdown_count": {
+      "type": "number",
+      "default": 2
+    },
+    "repeat_breakdown_window_days": {
+      "type": "number",
+      "default": 7
+    },
+    "video_wall_refresh_seconds": {
+      "type": "number",
+      "default": 30
+    },
+    "reporting_notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "config_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

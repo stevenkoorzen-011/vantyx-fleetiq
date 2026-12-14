@@ -1,0 +1,221 @@
+{
+  "type": "object",
+  "name": "DelayRecord",
+  "properties": {
+    "equipment_id": {
+      "type": "string"
+    },
+    "machine_no": {
+      "type": "string"
+    },
+    "site_code": {
+      "type": "string"
+    },
+    "category_code": {
+      "type": "string",
+      "description": "Equipment category code, e.g. DT"
+    },
+    "category_name": {
+      "type": "string"
+    },
+    "delay_category_code": {
+      "type": "string",
+      "description": "What happened \u2014 DelayCategory.code, e.g. COMMS"
+    },
+    "delay_category_name": {
+      "type": "string"
+    },
+    "delay_code_id": {
+      "type": "string"
+    },
+    "delay_code": {
+      "type": "string"
+    },
+    "delay_description": {
+      "type": "string"
+    },
+    "main_category": {
+      "type": "string",
+      "enum": [
+        "availability_loss",
+        "utilisation_loss",
+        "external_influence",
+        "procedural"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "blue"
+      ]
+    },
+    "subcategory": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    },
+    "availability_impact": {
+      "type": "boolean",
+      "default": false
+    },
+    "utilisation_impact": {
+      "type": "boolean",
+      "default": false
+    },
+    "external_flag": {
+      "type": "boolean",
+      "default": false
+    },
+    "scheduled": {
+      "type": "boolean",
+      "default": false
+    },
+    "reporting_treatment": {
+      "type": "string"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "closed"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "green"
+      ],
+      "default": "open"
+    },
+    "shift_name": {
+      "type": "string"
+    },
+    "shift_code": {
+      "type": "string"
+    },
+    "comments": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "external_event",
+        "scheduled"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "gray"
+      ],
+      "default": "manual"
+    },
+    "external_event_id": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string",
+      "description": "Links machines booked together in one bulk booking"
+    },
+    "booked_by_name": {
+      "type": "string"
+    },
+    "closed_by_name": {
+      "type": "string"
+    },
+    "correction_count": {
+      "type": "number",
+      "default": 0
+    },
+    "reclassified": {
+      "type": "boolean",
+      "default": false
+    },
+    "original_delay_code": {
+      "type": "string"
+    },
+    "original_delay_description": {
+      "type": "string"
+    },
+    "original_delay_category_name": {
+      "type": "string"
+    },
+    "reclassified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reclassified_by_name": {
+      "type": "string"
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "equipment_id",
+    "machine_no",
+    "start_time",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

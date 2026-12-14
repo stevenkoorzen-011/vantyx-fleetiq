@@ -1,0 +1,131 @@
+{
+  "type": "object",
+  "name": "ProductionSession",
+  "properties": {
+    "equipment_id": {
+      "type": "string"
+    },
+    "machine_no": {
+      "type": "string"
+    },
+    "site_code": {
+      "type": "string"
+    },
+    "category_code": {
+      "type": "string"
+    },
+    "category_name": {
+      "type": "string"
+    },
+    "operator_name": {
+      "type": "string",
+      "description": "Operator who took the machine"
+    },
+    "operator_number": {
+      "type": "string",
+      "description": "Operator company number"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "engine_hours_start": {
+      "type": "number",
+      "default": 0
+    },
+    "engine_hours_end": {
+      "type": "number"
+    },
+    "engine_hours_used": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "closed"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "running"
+    },
+    "shift_name": {
+      "type": "string"
+    },
+    "shift_code": {
+      "type": "string"
+    },
+    "started_by_name": {
+      "type": "string"
+    },
+    "stopped_by_name": {
+      "type": "string"
+    },
+    "comments": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "equipment_id",
+    "machine_no",
+    "operator_name",
+    "operator_number",
+    "start_time",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

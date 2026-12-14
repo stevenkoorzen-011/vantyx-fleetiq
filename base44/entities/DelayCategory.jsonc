@@ -1,0 +1,113 @@
+{
+  "type": "object",
+  "name": "DelayCategory",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Short category code, e.g. MECH, COMMS, STRATA"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name, e.g. Mechanical"
+    },
+    "description": {
+      "type": "string"
+    },
+    "mechanical": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the category represents an equipment fault"
+    },
+    "availability_impact": {
+      "type": "boolean",
+      "default": false
+    },
+    "utilisation_impact": {
+      "type": "boolean",
+      "default": true
+    },
+    "external_flag": {
+      "type": "boolean",
+      "default": false
+    },
+    "reporting_treatment": {
+      "type": "string",
+      "enum": [
+        "availability_loss",
+        "utilisation_loss",
+        "external_separate",
+        "exclude"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "gray"
+      ],
+      "default": "utilisation_loss"
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "success",
+        "warning",
+        "danger",
+        "external",
+        "muted"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "red",
+        "purple",
+        "gray"
+      ],
+      "default": "warning"
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

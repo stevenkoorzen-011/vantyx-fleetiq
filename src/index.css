@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 9% 5%;
+    --foreground: 210 14% 92%;
+    --card: 210 8% 8%;
+    --card-foreground: 210 14% 92%;
+    --popover: 210 8% 7%;
+    --popover-foreground: 210 14% 92%;
+    --primary: 18 91% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 7% 13%;
+    --secondary-foreground: 210 14% 92%;
+    --muted: 210 7% 12%;
+    --muted-foreground: 210 9% 64%;
+    --accent: 210 8% 15%;
+    --accent-foreground: 210 14% 92%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 9% 17%;
+    --input: 210 9% 19%;
+    --ring: 18 91% 52%;
+    --success: 158 78% 44%;
+    --warning: 38 94% 56%;
+    --danger: 0 84% 60%;
+    --info: 212 100% 60%;
+    --external: 268 82% 66%;
+    --procedural: 48 96% 58%;
+    --comms: 187 92% 55%;
+    --radius: 0.875rem;
+    --font-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --chart-1: 18 91% 52%;
+    --chart-2: 158 78% 44%;
+    --chart-3: 38 94% 56%;
+    --chart-4: 0 84% 60%;
+    --chart-5: 268 82% 66%;
+    --sidebar-background: 210 9% 4%;
+    --sidebar-foreground: 210 12% 88%;
+    --sidebar-primary: 18 91% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 8% 12%;
+    --sidebar-accent-foreground: 210 14% 92%;
+    --sidebar-border: 210 9% 15%;
+    --sidebar-ring: 18 91% 52%;
+  }
+
+  .dark {
+    --background: 210 9% 5%;
+    --foreground: 210 14% 92%;
+    --card: 210 8% 8%;
+    --card-foreground: 210 14% 92%;
+    --popover: 210 8% 7%;
+    --popover-foreground: 210 14% 92%;
+    --primary: 18 91% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 7% 13%;
+    --secondary-foreground: 210 14% 92%;
+    --muted: 210 7% 12%;
+    --muted-foreground: 210 9% 64%;
+    --accent: 210 8% 15%;
+    --accent-foreground: 210 14% 92%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 9% 17%;
+    --input: 210 9% 19%;
+    --ring: 18 91% 52%;
+    --procedural: 48 96% 58%;
+    --comms: 187 92% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 15% -10%, hsl(18 91% 52% / 0.09), transparent 60%),
+      radial-gradient(50rem 35rem at 95% 0%, hsl(210 12% 78% / 0.06), transparent 55%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-heading tracking-tight;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.35);
+  }
+}
+
+@layer utilities {
+  .panel {
+    @apply rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm;
+    box-shadow: 0 1px 0 0 hsl(210 20% 96% / 0.04) inset, 0 18px 40px -28px hsl(210 20% 1% / 0.9);
+  }
+  .hairline {
+    @apply border-border/70;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .brand-metal {
+    background-image: linear-gradient(100deg, #ffffff 0%, #d5dae0 34%, #98a1ac 62%, #eef1f4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hatch {
+    background-color: hsl(var(--muted) / 0.6);
+    background-image: repeating-linear-gradient(
+      45deg,
+      hsl(var(--muted-foreground) / 0.16) 0 4px,
+      transparent 4px 9px
+    );
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scroll-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scroll-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+  .scroll-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

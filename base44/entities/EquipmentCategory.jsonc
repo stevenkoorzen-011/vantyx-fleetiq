@@ -1,0 +1,94 @@
+{
+  "type": "object",
+  "name": "EquipmentCategory",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Short code used on machine numbers, e.g. DT"
+    },
+    "name": {
+      "type": "string",
+      "description": "e.g. Dump Truck"
+    },
+    "description": {
+      "type": "string"
+    },
+    "tone": {
+      "type": "string",
+      "enum": [
+        "primary",
+        "success",
+        "warning",
+        "danger",
+        "external",
+        "muted"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "red",
+        "purple",
+        "gray"
+      ],
+      "default": "primary"
+    },
+    "reporting_include": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "availability_target": {
+      "type": "number",
+      "default": 85,
+      "description": "Availability percentage this fleet is expected to achieve, e.g. 85"
+    },
+    "availability_floor": {
+      "type": "number",
+      "default": 80,
+      "description": "Availability percentage below which this fleet is critical, e.g. 80"
+    }
+  },
+  "required": [
+    "code",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

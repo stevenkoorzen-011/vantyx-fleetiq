@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "name": "ProceduralSchedule",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "site_code": {
+      "type": "string"
+    },
+    "delay_code_id": {
+      "type": "string"
+    },
+    "delay_code": {
+      "type": "string"
+    },
+    "delay_description": {
+      "type": "string"
+    },
+    "fleet_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "machine_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded_machine_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "start_time": {
+      "type": "string",
+      "description": "HH:MM"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 30
+    },
+    "recurrence": {
+      "type": "string",
+      "enum": [
+        "every_shift",
+        "daily",
+        "weekly",
+        "monthly",
+        "selected_days"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "gray"
+      ],
+      "default": "daily"
+    },
+    "days_of_week": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "shifts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "effective_to": {
+      "type": "string",
+      "format": "date"
+    },
+    "require_confirmation": {
+      "type": "boolean",
+      "default": false
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_generated_date": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "delay_code_id",
+    "start_time"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

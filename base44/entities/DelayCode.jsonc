@@ -1,0 +1,133 @@
+{
+  "type": "object",
+  "name": "DelayCode",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "Unique delay code, e.g. MECH-ENG"
+    },
+    "description": {
+      "type": "string"
+    },
+    "delay_category_code": {
+      "type": "string",
+      "description": "What happened \u2014 links to DelayCategory.code"
+    },
+    "delay_category_name": {
+      "type": "string"
+    },
+    "main_category": {
+      "type": "string",
+      "enum": [
+        "availability_loss",
+        "utilisation_loss",
+        "external_influence",
+        "procedural"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "blue"
+      ]
+    },
+    "subcategory": {
+      "type": "string"
+    },
+    "department": {
+      "type": "string"
+    },
+    "equipment_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Equipment category codes this reason applies to. Empty means every machine."
+    },
+    "availability_impact": {
+      "type": "boolean",
+      "default": false
+    },
+    "utilisation_impact": {
+      "type": "boolean",
+      "default": false
+    },
+    "external_flag": {
+      "type": "boolean",
+      "default": false
+    },
+    "scheduled": {
+      "type": "boolean",
+      "default": false
+    },
+    "reporting_treatment": {
+      "type": "string",
+      "enum": [
+        "availability_loss",
+        "utilisation_loss",
+        "external_separate",
+        "exclude"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "purple",
+        "gray"
+      ],
+      "default": "availability_loss"
+    },
+    "default_duration_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "priority": {
+      "type": "number",
+      "default": 0
+    },
+    "quick_pick": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shown as a quick-access button on the dispatch booking screen"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "code",
+    "description",
+    "main_category"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
