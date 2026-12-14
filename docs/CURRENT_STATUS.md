@@ -2,7 +2,7 @@
 Phase 1 (discovery) complete. Phase 2 (source reconstruction) in review as the first pull request.
 
 ## Done in Phase 2
-- Full source exported read-only from Base44 (196 files), committed unchanged and tagged `base44-baseline`. report.xlsx excluded (real site data).
+- Full source exported read-only from Base44 (196 files), committed unchanged as the first commit on `main` (825cbfc). report.xlsx excluded (real site data).
 - Builds outside Base44 (`npm run build`). Removed the unused TanStack AI adapter, whose dependency is not published on npm.
 - 11 golden tests lock in today's KPI behaviour (`npm test`).
 - Fixed, with tests (approved by Stephan): utilisation double count when a delay overlaps a breakdown; overlapping breakdown bookings counted twice in MTTR/MTBF.

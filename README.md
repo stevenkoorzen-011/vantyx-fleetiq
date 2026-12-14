@@ -19,6 +19,6 @@ npm test        # KPI engine tests
 npm run build   # production build
 ```
 
-The app still talks to Base44 for data and login until Phase 3 to 6 replace that layer. `base44-baseline` is the tag for the untouched export.
+The app still talks to Base44 for data and login until Phase 3 to 6 replace that layer. Commit `825cbfc` (the first commit on `main`) is the untouched Base44 export.
 
 Never commit `report.xlsx` or any other site data export.
