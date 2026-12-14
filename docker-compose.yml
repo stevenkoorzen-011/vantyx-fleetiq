@@ -1,0 +1,17 @@
+# Local PostgreSQL for FleetIQ: on Stephan's laptop now, on the mine server later.
+# Settings come from .env (copy .env.example). Start with: npm run db:start
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fleetiq
+      POSTGRES_USER: fleetiq
+      POSTGRES_PASSWORD: ${FLEETIQ_DB_PASSWORD:?set FLEETIQ_DB_PASSWORD in .env}
+    # Only this computer can connect, not the network.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - fleetiq-db:/var/lib/postgresql/data
+volumes:
+  fleetiq-db:

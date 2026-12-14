@@ -3,7 +3,7 @@
  * Availability and utilisation are always derived from actual delay records,
  * with overlapping intervals merged so downtime is never double counted.
  */
-import { resolveShift, toMinutes, zonedParts, fromZoned, DEFAULT_TIMEZONE } from "./shift";
+import { resolveShift, toMinutes, zonedParts, fromZoned, DEFAULT_TIMEZONE } from "./shift.js";
 
 export const DEFAULT_CONFIG = {
   site_name: "Surface Processing Operations",

@@ -10,7 +10,12 @@
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
     "test": "vitest run",
-    "db:schema": "node scripts/generate-db-schema.mjs"
+    "db:schema": "node scripts/generate-db-schema.mjs",
+    "db:start": "docker compose up -d",
+    "db:stop": "docker compose stop",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db-migrate.mjs",
+    "data:export": "node --env-file-if-exists=.env scripts/base44-export.mjs",
+    "data:import": "node --env-file-if-exists=.env scripts/pg-import.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",
