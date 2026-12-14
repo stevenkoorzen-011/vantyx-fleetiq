@@ -6,9 +6,9 @@ import MachineTimeline from "./timeline/MachineTimeline";
 import ProductionPanel from "./ProductionPanel";
 import RemoveMachineButton from "./RemoveMachineButton";
 import { useAuth } from "@/lib/AuthContext";
-import { base44 } from "@/api/base44Client";
 import { clockTime, dateTimeLabel, minutesSince, CATEGORY_LABEL, TONE_BY_CATEGORY } from "@/lib/use-fleet";
 import { formatMinutes } from "@/lib/shift";
+import { records } from "@/lib/server-fns-records";
 
 export default function MachineDetailDialog({ machine, snapshot, onOpenChange, onBook }) {
   const { user } = useAuth();
@@ -16,7 +16,7 @@ export default function MachineDetailDialog({ machine, snapshot, onOpenChange, o
     queryKey: ["machine-history", machine?.id],
     enabled: !!machine,
     queryFn: async () => {
-      const res = await base44.entities.DelayRecord.filter(
+      const res = await records("DelayRecord").filter(
         { equipment_id: machine.id },
         { sort: "-start_time", limit: 60 }
       );

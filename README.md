@@ -15,9 +15,13 @@ This repository is the migration of FleetIQ off Base44 to an independent Postgre
 
 ```bash
 npm ci
-npm test        # KPI engine tests
+npm test        # unit tests; set TEST_DATABASE_URL to also run the PostgreSQL tests (it wipes that database)
 npm run build   # production build
+npm run db:schema   # regenerate db/migrations/001_init.sql from base44/entities
+psql "$DATABASE_URL" -f db/migrations/001_init.sql   # create the tables
 ```
+
+Set `FLEETIQ_DATA_BACKEND=postgres` and `DATABASE_URL` (see `.env.example`) to run on PostgreSQL. Without it the app uses Base44.
 
 The app still talks to Base44 for data and login until Phase 3 to 6 replace that layer. Commit `825cbfc` (the first commit on `main`) is the untouched Base44 export.
 

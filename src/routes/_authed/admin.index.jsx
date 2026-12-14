@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Truck, Tags, Gauge, Clock, ListChecks, ScrollText, ChevronRight, Building2, AlertTriangle, Layers } from "lucide-react";
 import { useSnapshot } from "@/lib/use-fleet";
-import { base44 } from "@/api/base44Client";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/")({
   ssr: false,
@@ -17,8 +17,8 @@ function AdminHome() {
     queryKey: ["admin-counts", data?.site?.code],
     queryFn: async () => {
       const [schedules, audit] = await Promise.all([
-        base44.entities.ProceduralSchedule.list({ limit: 100 }),
-        base44.entities.AuditLog.list({ sort: "-created_date", limit: 100 }),
+        records("ProceduralSchedule").list({ limit: 100 }),
+        records("AuditLog").list({ sort: "-created_date", limit: 100 }),
       ]);
       return { schedules: schedules?.items?.length || 0, audit: audit?.items?.length || 0 };
     },

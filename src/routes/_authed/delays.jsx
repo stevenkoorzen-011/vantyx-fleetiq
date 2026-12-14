@@ -6,7 +6,6 @@ import Panel from "@/components/dashboard/Panel";
 import { TonePill } from "@/components/fleet/StatusPill";
 import CloseDelayDialog from "@/components/delays/CloseDelayDialog";
 import CorrectDelayDialog from "@/components/delays/CorrectDelayDialog";
-import { base44 } from "@/api/base44Client";
 import {
   useSnapshot,
   clockTime,
@@ -17,6 +16,7 @@ import {
 } from "@/lib/use-fleet";
 import { formatMinutes } from "@/lib/shift";
 import { cn } from "@/lib/utils";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/delays")({
   ssr: false,
@@ -46,7 +46,7 @@ function DelaysPage() {
     enabled: !!data?.site?.code,
     queryFn: async () => {
       const since = new Date(Date.now() - 7 * 86400000).toISOString();
-      const res = await base44.entities.DelayRecord.filter(
+      const res = await records("DelayRecord").filter(
         { site_code: data.site.code, status: "closed", start_time: { $gte: since } },
         { sort: "-start_time", limit: 200 }
       );

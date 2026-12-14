@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { serviceData } from "@/server/data";
 import {
   computeKpis,
   periodRange,
@@ -30,7 +31,7 @@ export const getSnapshot = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .validator(z.object({ siteCode: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const siteCode = fleet.site?.code;
 
@@ -78,7 +79,7 @@ export const getVideoWall = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .validator(z.object({ siteCode: z.string().optional(), shiftCode: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const siteCode = fleet.site?.code;
     const tz = fleet.config.timezone;
@@ -162,7 +163,7 @@ export const getMachineTimeline = createServerFn({ method: "GET" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const tz = fleet.config.timezone;
     const now = new Date();
@@ -340,7 +341,7 @@ export const getAnalytics = createServerFn({ method: "GET" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const siteCode = fleet.site?.code;
     const period = periodRange(
@@ -396,7 +397,7 @@ export const getPeriodRecords = createServerFn({ method: "GET" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const siteCode = fleet.site?.code;
     const period = periodRange(
@@ -448,7 +449,7 @@ export const bookDelay = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const fleet = await loadFleet(svc, data.siteCode);
 
@@ -549,7 +550,7 @@ export const bookDelayBulk = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const fleet = await loadFleet(svc, data.siteCode);
     const code = await svc.entities.DelayCode.get(data.delayCodeId);
@@ -672,7 +673,7 @@ export const closeDelay = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const record = await svc.entities.DelayRecord.get(data.delayId);
     if (record.status === "closed") return { ok: false, message: "This delay is already closed." };
@@ -733,7 +734,7 @@ export const correctDelay = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const record = await svc.entities.DelayRecord.get(data.delayId);
 
@@ -815,7 +816,7 @@ export const createExternalEvent = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const fleet = await loadFleet(svc, data.siteCode);
     const code = await svc.entities.DelayCode.get(data.delayCodeId);
@@ -922,7 +923,7 @@ export const closeExternalEvent = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ eventId: z.string(), endTime: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const event = await svc.entities.ExternalInfluenceEvent.get(data.eventId);
     if (event.status === "closed") return { ok: false, message: "This event is already closed." };
@@ -982,7 +983,7 @@ export const removeImpact = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ impactId: z.string(), endTime: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const impact = await svc.entities.ExternalImpact.get(data.impactId);
     if (impact.status === "closed") return { ok: false, message: "This machine is already released." };
@@ -1024,7 +1025,7 @@ export const generateSchedules = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ date: z.string().optional(), siteCode: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     return runSchedules(svc, { date: data.date, siteCode: data.siteCode, actor: context.user });
   });
 
@@ -1036,7 +1037,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ ids: z.array(z.string()).optional() }))
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     if (data.ids && data.ids.length) {
       await Promise.all(data.ids.map((id) => svc.entities.Notification.update(id, { read: true })));
     } else {
@@ -1059,7 +1060,11 @@ export const importDelayCodes = createServerFn({ method: "POST" })
     if (context.user?.role !== "admin") {
       return { ok: false, message: "Only administrators can import delay codes." };
     }
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
+    // shortcut: AI file extraction exists only on Base44; a spreadsheet parser replaces it before cut-over.
+    if (!svc.integrations) {
+      return { ok: false, message: "Delay code import is not available on this server yet." };
+    }
 
     const extracted = await svc.integrations.Core.ExtractDataFromUploadedFile({
       file_url: data.fileUri,

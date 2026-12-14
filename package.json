@@ -9,7 +9,8 @@
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:schema": "node scripts/generate-db-schema.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",
