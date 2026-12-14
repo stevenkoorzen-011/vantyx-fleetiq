@@ -6,8 +6,8 @@ import { ArrowLeft, Loader2, Save } from "lucide-react";
 import Panel from "@/components/dashboard/Panel";
 import AdminGuard from "@/components/admin/AdminGuard";
 import { Field, Input, Select, Toggle } from "@/components/admin/Field";
-import { base44 } from "@/api/base44Client";
 import { useSnapshot } from "@/lib/use-fleet";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/rules")({
   ssr: false,
@@ -33,9 +33,9 @@ function RulesAdmin() {
       const body = { ...payload, config_key: payload.site_code || data?.site?.code };
       if (payload.id) {
         const { id, ...rest } = body;
-        return base44.entities.KpiConfig.update(id, rest);
+        return records("KpiConfig").update(id, rest);
       }
-      return base44.entities.KpiConfig.create(body);
+      return records("KpiConfig").create(body);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["fleet-snapshot"] });
@@ -46,7 +46,7 @@ function RulesAdmin() {
   });
 
   const saveSite = useMutation({
-    mutationFn: (payload) => base44.entities.Site.update(data.site.id, payload),
+    mutationFn: (payload) => records("Site").update(data.site.id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["fleet-snapshot"] });
       toast.success("Site settings saved");

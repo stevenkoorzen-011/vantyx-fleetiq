@@ -9,9 +9,9 @@ import AdminGuard from "@/components/admin/AdminGuard";
 import { Field, Input, Select, Toggle } from "@/components/admin/Field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import StatusPill from "@/components/fleet/StatusPill";
-import { base44 } from "@/api/base44Client";
 import { useSnapshot } from "@/lib/use-fleet";
 import { cn } from "@/lib/utils";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/equipment")({
   ssr: false,
@@ -60,9 +60,9 @@ function EquipmentAdmin() {
       };
       if (payload.id) {
         const { id, ...rest } = body;
-        return base44.entities.Equipment.update(id, rest);
+        return records("Equipment").update(id, rest);
       }
-      return base44.entities.Equipment.create(body);
+      return records("Equipment").create(body);
     },
     onSuccess: () => {
       invalidate();
@@ -74,7 +74,7 @@ function EquipmentAdmin() {
 
   const toggleActive = useMutation({
     mutationFn: (machine) =>
-      base44.entities.Equipment.update(machine.id, {
+      records("Equipment").update(machine.id, {
         lifecycle_status: machine.lifecycle_status === "active" ? "inactive" : "active",
         live_status: machine.lifecycle_status === "active" ? "inactive" : "available",
       }),
@@ -86,7 +86,7 @@ function EquipmentAdmin() {
   });
 
   const saveCategory = useMutation({
-    mutationFn: (payload) => base44.entities.EquipmentCategory.create(payload),
+    mutationFn: (payload) => records("EquipmentCategory").create(payload),
     onSuccess: () => {
       invalidate();
       toast.success("Category added");
@@ -98,7 +98,7 @@ function EquipmentAdmin() {
 
   const saveTargets = useMutation({
     mutationFn: (payload) =>
-      base44.entities.EquipmentCategory.update(payload.id, {
+      records("EquipmentCategory").update(payload.id, {
         availability_target: Number(payload.availability_target),
         availability_floor: Number(payload.availability_floor),
       }),

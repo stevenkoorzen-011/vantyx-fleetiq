@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
+import { serviceData } from "@/server/data";
 import { runSchedules } from "@/lib/fleet-ops";
 
 /**
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/api/schedules-generate")({
         if (context.user?.role !== "admin") {
           return Response.json({ error: "Forbidden" }, { status: 403 });
         }
-        const svc = context.getBase44().asServiceRole;
+        const svc = await serviceData(context);
         const sites = await svc.entities.Site.list();
         const list = Array.isArray(sites) ? sites : sites?.items || [];
         const results = [];

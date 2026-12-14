@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Search, Loader2 } from "lucide-react";
 import Panel from "@/components/dashboard/Panel";
 import AdminGuard from "@/components/admin/AdminGuard";
-import { base44 } from "@/api/base44Client";
 import { dateTimeLabel } from "@/lib/use-fleet";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/audit")({
   ssr: false,
@@ -23,7 +23,7 @@ function AuditPage() {
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["audit-log"],
     queryFn: async () => {
-      const res = await base44.entities.AuditLog.list({ sort: "-created_date", limit: 200 });
+      const res = await records("AuditLog").list({ sort: "-created_date", limit: 200 });
       return res?.items || [];
     },
   });

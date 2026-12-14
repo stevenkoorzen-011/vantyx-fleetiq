@@ -14,7 +14,7 @@ Source: Base44 app "FleetIQ" (id 6b1f75d3cd0da790926c2e0d), branch main.
 | --- | --- | --- |
 | Frontend | React 19 + TanStack Start, Tailwind, shadcn/ui, Recharts | Same code, unchanged |
 | Server | TanStack Start server functions on Cloudflare Workers (Base44 hosted) | Same server functions on Node 22/26 in a Docker container |
-| Data | Base44 entities (document store, JSON schema, RLS rules) | PostgreSQL 16 with Drizzle ORM, one table per entity, Postgres row-level security |
+| Data | Base44 entities (document store, JSON schema, RLS rules) | PostgreSQL 16, one table per entity generated from the entity files, `postgres` driver, Postgres row-level security |
 | Auth | Base44 platform auth (email/password, Google, MFA) | Better Auth (email/password + TOTP MFA) with optional Microsoft Entra ID SSO |
 | Scheduler | Base44 workflow, hourly cron calling /api/schedules-generate | In-process job runner (pg-boss) on the same database |
 | File import | Base44 Core.ExtractDataFromUploadedFile (AI extraction) | Deterministic CSV/XLSX parser (SheetJS) |
@@ -29,7 +29,7 @@ Why: the frontend and business logic are already plain React/JS. About 20 files 
 - Discovery report, this plan, PROJECT_CONTEXT / ARCHITECTURE / DECISIONS / CURRENT_STATUS.
 - Exit: Stephan approves the report and the target-stack decision.
 
-## Phase 2: Source reconstruction  (IN REVIEW: first pull request)
+## Phase 2: Source reconstruction  (DONE, PR 1)
 - Export the full source from Base44 (read-only: list/read files, or Base44's GitHub export) into a new private repo `vantyx-fleetiq`.
 - Commit it exactly as exported (tag `base44-baseline`) so every later change is a reviewable diff.
 - Remove template leftovers not used by FleetIQ (Stripe, three.js, leaflet, confetti, quill, AI adapter) only after a grep proves they are unused.
@@ -37,7 +37,7 @@ Why: the frontend and business logic are already plain React/JS. About 20 files 
 - Add Vitest and port the KPI checks used in discovery as the first regression tests (golden values).
 - Exit: repo builds locally with `npm run build`; tests reproduce today's numbers.
 
-## Phase 3: Backend migration
+## Phase 3: Backend migration  (IN REVIEW, PR 2; scheduler and file import moved to Phase 6)
 - Introduce `src/server/db/` with a repository per entity exposing the same calls the code uses today (`list`, `filter` with the Mongo-style operators actually used: `$ne`, `$in`, `$gte`, `$lte`, `$and`, `$or`; `get`, `create`, `bulkCreate`, `update`, `updateMany`).
 - Swap `context.getBase44().asServiceRole` for the repository context in server-fns, server-fns-production, fleet-ops and the schedules route. No logic changes.
 - Move the ~18 direct client-side entity writes (6 admin pages) behind server functions with admin checks and audit logging (today some admin writes skip the AuditLog).

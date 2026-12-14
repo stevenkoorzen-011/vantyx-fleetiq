@@ -7,8 +7,8 @@ import Panel from "@/components/dashboard/Panel";
 import { TonePill } from "@/components/fleet/StatusPill";
 import { generateSchedules } from "@/lib/server-fns";
 import { useSnapshot } from "@/lib/use-fleet";
-import { base44 } from "@/api/base44Client";
 import { formatMinutes } from "@/lib/shift";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/scheduled")({
   ssr: false,
@@ -35,7 +35,7 @@ function ScheduledPage() {
     queryKey: ["procedural-schedules", data?.site?.code],
     enabled: !!data?.site?.code,
     queryFn: async () => {
-      const res = await base44.entities.ProceduralSchedule.filter(
+      const res = await records("ProceduralSchedule").filter(
         { site_code: data.site.code },
         { sort: "start_time", limit: 100 }
       );

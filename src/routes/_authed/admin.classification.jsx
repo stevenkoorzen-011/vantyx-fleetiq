@@ -12,6 +12,7 @@ import { base44 } from "@/api/base44Client";
 import { importDelayCodes } from "@/lib/server-fns";
 import { useSnapshot, CATEGORY_LABEL } from "@/lib/use-fleet";
 import { cn } from "@/lib/utils";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/classification")({
   ssr: false,
@@ -74,9 +75,9 @@ function ClassificationAdmin() {
     mutationFn: (payload) => {
       if (payload.id) {
         const { id, ...rest } = payload;
-        return base44.entities.DelayCode.update(id, rest);
+        return records("DelayCode").update(id, rest);
       }
-      return base44.entities.DelayCode.create(payload);
+      return records("DelayCode").create(payload);
     },
     onSuccess: () => {
       invalidate();
@@ -87,7 +88,7 @@ function ClassificationAdmin() {
   });
 
   const toggle = useMutation({
-    mutationFn: (c) => base44.entities.DelayCode.update(c.id, { active: c.active === false }),
+    mutationFn: (c) => records("DelayCode").update(c.id, { active: c.active === false }),
     onSuccess: () => {
       invalidate();
       toast.success("Delay code updated");

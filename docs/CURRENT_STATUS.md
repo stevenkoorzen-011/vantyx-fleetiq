@@ -1,11 +1,23 @@
 # FleetIQ: Current Status (14 Dec 2026)
-Phase 1 (discovery) complete. Phase 2 (source reconstruction) in review as the first pull request.
+Phases 1 and 2 complete. Phase 3 (PostgreSQL data layer) in review as PR 2.
 
 ## Done in Phase 2
 - Full source exported read-only from Base44 (196 files), committed unchanged as the first commit on `main` (825cbfc). report.xlsx excluded (real site data).
 - Builds outside Base44 (`npm run build`). Removed the unused TanStack AI adapter, whose dependency is not published on npm.
 - 11 golden tests lock in today's KPI behaviour (`npm test`).
 - Fixed, with tests (approved by Stephan): utilisation double count when a delay overlaps a breakdown; overlapping breakdown bookings counted twice in MTTR/MTBF.
+
+## Done in Phase 3
+- PostgreSQL schema generated from the 15 entity files (db/migrations/001_init.sql), with company_id on every table and indexes for the server's queries.
+- Repository with the Base44 call shape; all server functions use it when FLEETIQ_DATA_BACKEND=postgres. Base44 stays the default.
+- Admin pages and history views now go through server functions: admin-only writes are enforced on the server and every admin change is audited (closes old defect 11).
+- 12 tests run against a real Postgres, including the unchanged schedule generator and live-status logic. CI workflow runs lint, tests (with Postgres) and build.
+
+## Not yet on PostgreSQL (by design)
+- Login is still Base44 (Phase 6).
+- Delay-code file import uses Base44 AI extraction; on Postgres it reports "not available yet" until a spreadsheet parser replaces it (Phase 6).
+- Hourly scheduler still runs as a Base44 workflow; the Docker scheduler comes with auth (Phase 6/9).
+- Live repaint on bookings uses Base44 realtime; on Postgres the pages fall back to their 30 s refresh.
 
 ## Open defects (not fixed yet)
 1. Server functions use the service role, so entity RLS is bypassed: any signed-in user can close/correct any delay, read any site, and trigger schedule generation. (Phase 6)
@@ -16,10 +28,9 @@ Phase 1 (discovery) complete. Phase 2 (source reconstruction) in review as the f
 6. Data: schedules target fleet codes EXC, BOB, GRD, WT that match no equipment category.
 7. Silent truncation risk: queries capped at 500 machines / 2,000 delay records per window.
 8. No company/tenant boundary (site_code only). (Phase 4 and 6)
-9. Some admin writes bypass the audit log (direct browser writes). (Phase 3)
 
 ## Still on Base44
 The app still runs on Base44 and still reads/writes Base44 data. Base44 has not been changed. The fixes above apply to this repo only until cut-over.
 
 ## Next
-Phase 3: data-access layer on PostgreSQL with the same call shape as the Base44 entities.
+Phase 4: export Base44 data into PostgreSQL with counts and checksums, and reconcile KPIs.

@@ -7,9 +7,9 @@ import Panel from "@/components/dashboard/Panel";
 import AdminGuard from "@/components/admin/AdminGuard";
 import { Field, Input, Select, Toggle } from "@/components/admin/Field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { base44 } from "@/api/base44Client";
 import { useSnapshot } from "@/lib/use-fleet";
 import { cn } from "@/lib/utils";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/shifts")({
   ssr: false,
@@ -44,7 +44,7 @@ function ShiftsAdmin() {
     queryKey: ["procedural-schedules", data?.site?.code],
     enabled: !!data?.site?.code,
     queryFn: async () => {
-      const res = await base44.entities.ProceduralSchedule.filter(
+      const res = await records("ProceduralSchedule").filter(
         { site_code: data.site.code },
         { sort: "start_time", limit: 100 }
       );
@@ -57,9 +57,9 @@ function ShiftsAdmin() {
       const body = { ...payload, site_code: data?.site?.code, crosses_midnight: payload.start_time >= payload.end_time };
       if (payload.id) {
         const { id, ...rest } = body;
-        return base44.entities.ShiftConfig.update(id, rest);
+        return records("ShiftConfig").update(id, rest);
       }
-      return base44.entities.ShiftConfig.create(body);
+      return records("ShiftConfig").create(body);
     },
     onSuccess: () => {
       invalidate();
@@ -81,9 +81,9 @@ function ShiftsAdmin() {
       };
       if (payload.id) {
         const { id, ...rest } = body;
-        return base44.entities.ProceduralSchedule.update(id, rest);
+        return records("ProceduralSchedule").update(id, rest);
       }
-      return base44.entities.ProceduralSchedule.create(body);
+      return records("ProceduralSchedule").create(body);
     },
     onSuccess: () => {
       invalidate();

@@ -8,9 +8,9 @@ import AdminGuard from "@/components/admin/AdminGuard";
 import { Field, Input, Select, Textarea, Toggle } from "@/components/admin/Field";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { TonePill } from "@/components/fleet/StatusPill";
-import { base44 } from "@/api/base44Client";
 import { useSnapshot } from "@/lib/use-fleet";
 import { cn } from "@/lib/utils";
+import { records } from "@/lib/server-fns-records";
 
 export const Route = createFileRoute("/_authed/admin/categories")({
   ssr: false,
@@ -57,9 +57,9 @@ function CategoriesAdmin() {
     mutationFn: (payload) => {
       if (payload.id) {
         const { id, ...rest } = payload;
-        return base44.entities.DelayCategory.update(id, rest);
+        return records("DelayCategory").update(id, rest);
       }
-      return base44.entities.DelayCategory.create(payload);
+      return records("DelayCategory").create(payload);
     },
     onSuccess: () => {
       invalidate();
@@ -70,7 +70,7 @@ function CategoriesAdmin() {
   });
 
   const toggle = useMutation({
-    mutationFn: (c) => base44.entities.DelayCategory.update(c.id, { active: c.active === false }),
+    mutationFn: (c) => records("DelayCategory").update(c.id, { active: c.active === false }),
     onSuccess: () => {
       invalidate();
       toast.success("Category updated");

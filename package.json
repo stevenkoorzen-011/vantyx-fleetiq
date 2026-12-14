@@ -9,7 +9,8 @@
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:schema": "node scripts/generate-db-schema.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",
@@ -63,6 +64,7 @@
     "lucide-react": "^0.475.0",
     "moment": "^2.31.0",
     "next-themes": "^0.4.4",
+    "postgres": "^3.4.11",
     "react": "^19.1.0",
     "react-day-picker": "^8.10.1",
     "react-dom": "^19.1.0",

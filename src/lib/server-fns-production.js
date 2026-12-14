@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { serviceData } from "@/server/data";
 import { resolveShift } from "@/lib/shift";
 import { asArray, nowIso, minutesBetween, loadFleet, syncEquipmentStatus, audit } from "@/lib/fleet-ops";
 
@@ -27,7 +28,7 @@ export const createEquipment = createServerFn({ method: "POST" })
     if (context.user?.role !== "admin") {
       return { ok: false, message: "Only administrators can add equipment to the fleet." };
     }
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const fleet = await loadFleet(svc, data.siteCode);
     const siteCode = fleet.site?.code;
     const machineNo = data.machineNo.trim().toUpperCase();
@@ -77,7 +78,7 @@ export const setEquipmentLifecycle = createServerFn({ method: "POST" })
     if (context.user?.role !== "admin") {
       return { ok: false, message: "Only administrators can change the fleet list." };
     }
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const machine = await svc.entities.Equipment.get(data.equipmentId);
     const removing = data.action === "remove";
 
@@ -126,7 +127,7 @@ export const startProduction = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const fleet = await loadFleet(svc, data.siteCode);
     const machine = await svc.entities.Equipment.get(data.equipmentId);
@@ -216,7 +217,7 @@ export const stopProduction = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const svc = context.getBase44().asServiceRole;
+    const svc = await serviceData(context);
     const user = context.user;
     const machine = await svc.entities.Equipment.get(data.equipmentId);
 
