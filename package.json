@@ -10,7 +10,9 @@
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
     "test": "vitest run",
-    "db:schema": "node scripts/generate-db-schema.mjs"
+    "db:schema": "node scripts/generate-db-schema.mjs",
+    "data:export": "node scripts/base44-export.mjs",
+    "data:import": "node scripts/pg-import.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",

@@ -1,5 +1,5 @@
 # FleetIQ: Current Status (14 Dec 2026)
-Phases 1 and 2 complete. Phase 3 (PostgreSQL data layer) in review as PR 2.
+Phases 1 to 3 complete. Phase 4 data move scripts in review as PR 3; waiting for a PostgreSQL database to run them on real data.
 
 ## Done in Phase 2
 - Full source exported read-only from Base44 (196 files), committed unchanged as the first commit on `main` (825cbfc). report.xlsx excluded (real site data).
@@ -13,6 +13,10 @@ Phases 1 and 2 complete. Phase 3 (PostgreSQL data layer) in review as PR 2.
 - Admin pages and history views now go through server functions: admin-only writes are enforced on the server and every admin change is audited (closes old defect 11).
 - 12 tests run against a real Postgres, including the unchanged schedule generator and live-status logic. CI workflow runs lint, tests (with Postgres) and build.
 
+## Done in Phase 4 (PR 3)
+- Export script (Base44, read-only) and import script (PostgreSQL) with checksums, row-by-row compare and KPI compare. LUNCH shift mapped to a "Lunch break" schedule.
+- Tested on a throwaway database: 2,500 test delay records exported over 3 pages and imported twice with no duplicates; a changed snapshot file is refused. 6 new tests.
+
 ## Not yet on PostgreSQL (by design)
 - Login is still Base44 (Phase 6).
 - Delay-code file import uses Base44 AI extraction; on Postgres it reports "not available yet" until a spreadsheet parser replaces it (Phase 6).
@@ -24,7 +28,7 @@ Phases 1 and 2 complete. Phase 3 (PostgreSQL data layer) in review as PR 2.
 2. "Mark all notifications read" marks them read for every user; notifications are not filtered by site.
 3. Scheduler checks weekday/day-of-month in UTC, but books times in site time: weekly/monthly schedules can misfire between 00:00 and 02:00 SAST.
 4. every_shift schedules ignore their own start time and use shift start times (Shift Change Handover set for 05:45 books at 06:00).
-5. Data: SITE-01 LUNCH entry is configured as a shift; it becomes a procedural schedule in the Phase 4 data migration (decided).
+5. Data: SITE-01 LUNCH entry is configured as a shift; the import script turns it into a procedural schedule (PR 3).
 6. Data: schedules target fleet codes EXC, BOB, GRD, WT that match no equipment category.
 7. Silent truncation risk: queries capped at 500 machines / 2,000 delay records per window.
 8. No company/tenant boundary (site_code only). (Phase 4 and 6)
@@ -33,4 +37,4 @@ Phases 1 and 2 complete. Phase 3 (PostgreSQL data layer) in review as PR 2.
 The app still runs on Base44 and still reads/writes Base44 data. Base44 has not been changed. The fixes above apply to this repo only until cut-over.
 
 ## Next
-Phase 4: export Base44 data into PostgreSQL with counts and checksums, and reconcile KPIs.
+Set up a PostgreSQL database (recommendation in DECISIONS.md), then run the export and import on real data.

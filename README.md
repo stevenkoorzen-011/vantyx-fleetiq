@@ -18,6 +18,9 @@ npm ci
 npm test        # unit tests; set TEST_DATABASE_URL to also run the PostgreSQL tests (it wipes that database)
 npm run build   # production build
 npm run db:schema   # regenerate db/migrations/001_init.sql from base44/entities
+npm run data:export -- data/export/today   # copy Base44 data to snapshot files (read-only, needs BASE44_APP_ID + BASE44_TOKEN)
+npm run data:import -- data/export/today   # load a snapshot into DATABASE_URL and check it row by row
+docker compose up -d                      # local PostgreSQL (needs FLEETIQ_DB_PASSWORD)
 psql "$DATABASE_URL" -f db/migrations/001_init.sql   # create the tables
 ```
 

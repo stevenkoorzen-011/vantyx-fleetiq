@@ -45,14 +45,15 @@ Why: the frontend and business logic are already plain React/JS. About 20 files 
 - Replace AI file extraction with a deterministic spreadsheet import.
 - Exit: every server function passes its tests against Postgres.
 
-## Phase 4: Database migration
-- Create Postgres schema from the 15 entity schemas (see ARCHITECTURE.md). Keep Base44 ids as the primary key (text) so references and audit history stay valid.
-- Add `company_id` to every table now (multi-tenant foundation), plus `companies` and `user_site_access` tables.
-- Add indexes: delay_records (site_code, start_time), (equipment_id, status), (batch_id), (external_event_id).
-- Export script: read every entity through the Base44 API (read-only), write JSON snapshots with record counts and checksums, then load into Postgres.
-- Data mapping decided by Stephan: the SITE-01 ShiftConfig "Day shift" (code LUNCH, 11:30-12:00) is not migrated as a shift. It becomes a daily ProceduralSchedule "Lunch break" (SITE-01, 11:30, 30 min, same fleets as Toolbox Talk), editable in the app afterwards.
-- Reconcile: record counts per entity, and KPI outputs for the same shifts computed on both platforms must match to 0.1%.
-- Rollback: Base44 remains the system of record until Phase 9 cut-over; the import is repeatable.
+## Phase 4: Database migration (scripts built, PR 3; waiting for a database)
+- Schema and indexes: done in Phase 3 (`db/migrations/001_init.sql`, `company_id` on every table, Base44 ids kept as primary keys).
+- `npm run data:export -- <dir>`: reads every entity from Base44 (GET requests only) and writes one JSON file per entity plus `manifest.json` with counts and SHA-256 checksums. Snapshots go to `data/`, which git ignores (real site data).
+- `npm run data:import -- <dir>`: checks the checksums, loads everything in one transaction keeping ids and timestamps, then compares every row field by field and runs the KPI engine on both copies. Exits with an error if anything differs. Safe to re-run: rows are matched by id and updated; nothing is deleted. Each run writes an AuditLog entry. `--check-only` compares without writing.
+- LUNCH mapping (Stephan): the SITE-01 "LUNCH" shift is kept but switched off, and a daily ProceduralSchedule "Lunch break" (11:30, 30 min, same fleets as Toolbox Talk) is added with a new delay code PROC-LUN "Lunch Break" (copied from Toolbox Talk's treatment). Both are only inserted when missing, so edits made in the app survive a re-import.
+- Fields Base44 did not return for a record get the schema default; the import report lists them per entity so they can be checked.
+- Run order once a database exists: `psql "$DATABASE_URL" -f db/migrations/001_init.sql`, then export, then import. Repeat export and import at cut-over (Phase 9) to pick up the latest bookings.
+- Rollback: Base44 remains the system of record until Phase 9 cut-over.
+- Not done yet: a real export (needs an admin sign-in to Base44) and a real database. Tested on a throwaway database with test data only.
 
 ## Phase 5: Frontend migration
 - Replace `src/api/base44Client.js`, `AuthContext`, `AuthGate` and the two realtime/read calls with the new API.

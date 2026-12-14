@@ -13,3 +13,6 @@
 | 14 Dec 2026 | Postgres tables are generated from base44/entities/*.jsonc (one source of truth) and accessed through a small repository with the Base44 call shape, using the `postgres` driver instead of an ORM. Fewer moving parts; server logic unchanged. | Proposed (PR 2) |
 | 14 Dec 2026 | A FLEETIQ_DATA_BACKEND switch keeps Base44 as the data store until cut-over; postgres is opt-in. | Proposed (PR 2) |
 | 14 Dec 2026 | Browser pages no longer read or write entities directly: they go through server functions that apply the same role rules and audit every admin change. | Proposed (PR 2) |
+| 14 Dec 2026 | Data moves by export to snapshot files, then a repeatable import that checks every row and the KPIs. Base44 is only read. | Proposed (PR 3) |
+| 14 Dec 2026 | The LUNCH shift row is kept but switched off (history stays), and lunch gets its own delay code PROC-LUN so it reports separately from Toolbox Talk. | Proposed (PR 3) |
+| 14 Dec 2026 | Hosting recommendation: managed PostgreSQL in South Africa (Azure Database for PostgreSQL Flexible Server, South Africa North), smallest burstable size to start, automatic backups on. Docker Postgres on a site server only where a mine requires on-premises data. | Proposed, needs Stephan |

@@ -34,3 +34,6 @@ base44/.app.jsonc
 # Real site data: never commit (Stephan, 14 Dec 2026)
 report.xlsx
 *.xlsx
+
+# Base44 snapshots hold real site data: never commit
+/data/
