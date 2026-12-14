@@ -106,3 +106,31 @@ describe("KPI engine: behaviour preserved from Base44", () => {
     expect(r.kpis).toMatchObject({ totalFleet: 4, breakdown: 1, mechanicallyAvailable: 3, operating: 1 });
   });
 });
+
+describe("KPI engine: defects fixed during migration (approved 14 Dec 2026)", () => {
+  it("a delay that overlaps a breakdown does not reduce utilisation twice", () => {
+    // Base44 version returned 66.7%: the 3 h delay was counted while the machine was already down.
+    const r = kpis([rec("availability_loss", "06:00", "09:00"), rec("utilisation_loss", "06:00", "09:00")]);
+    expect(r.kpis.availability).toBe(75);
+    expect(r.kpis.utilisation).toBe(100);
+    expect(r.calculation.utilisationLossHours).toBe(0);
+  });
+
+  it("only the part of a delay outside the breakdown counts as utilisation loss", () => {
+    const r = kpis([rec("availability_loss", "06:00", "09:00"), rec("utilisation_loss", "08:00", "10:00")]);
+    expect(r.calculation.utilisationLossHours).toBe(1);
+    expect(r.kpis.utilisation).toBe(88.9); // 8 h used of 9 h available
+  });
+
+  it("overlapping breakdown bookings count as one breakdown for MTTR and MTBF", () => {
+    // Base44 version returned MTTR 1.5 h (two breakdowns).
+    const r = kpis([rec("availability_loss", "06:00", "09:00"), rec("availability_loss", "07:00", "08:00")]);
+    expect(r.reliability).toMatchObject({ breakdownCount: 1, mttr: 3, mtbf: 9 });
+    expect(r.machineRows[0].breakdowns).toBe(1);
+  });
+
+  it("separate breakdowns are still counted separately", () => {
+    const r = kpis([rec("availability_loss", "06:00", "07:00"), rec("availability_loss", "10:00", "12:00")]);
+    expect(r.reliability).toMatchObject({ breakdownCount: 2, mttr: 1.5 });
+  });
+});

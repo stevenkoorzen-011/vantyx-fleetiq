@@ -170,6 +170,18 @@ export function unionMinutes(intervals) {
   return total / 60000;
 }
 
+/** Number of separate periods left after merging overlapping or touching intervals. */
+export function segmentCount(intervals) {
+  const sorted = intervals.slice().sort((x, y) => x[0] - y[0]);
+  let count = 0;
+  let end = -Infinity;
+  for (const [s, e] of sorted) {
+    if (s > end) count += 1;
+    end = Math.max(end, e);
+  }
+  return count;
+}
+
 export function recordInterval(rec, fromMs, toMs, nowMs) {
   const start = Date.parse(rec.start_time);
   if (!Number.isFinite(start)) return null;
@@ -200,7 +212,7 @@ function computeWindow(records, machines, fromMs, toMs, config, shifts, nowMs) {
 
   const perMachine = new Map();
   machines.forEach((m) => {
-    perMachine.set(m.id, { machine: m, avail: [], util: [], ext: [], breakdowns: 0, all: [] });
+    perMachine.set(m.id, { machine: m, avail: [], util: [], ext: [], breakdownIvs: [], all: [] });
   });
 
   records.forEach((rec) => {
@@ -212,7 +224,7 @@ function computeWindow(records, machines, fromMs, toMs, config, shifts, nowMs) {
     const treatment = treatmentOf(rec, config);
     if (treatment === "availability_loss") {
       bucket.avail.push(iv);
-      if (rec.main_category === "availability_loss") bucket.breakdowns += 1;
+      if (rec.main_category === "availability_loss") bucket.breakdownIvs.push(iv);
     } else if (treatment === "utilisation_loss") {
       bucket.util.push(iv);
     } else if (treatment === "external") {
@@ -228,12 +240,16 @@ function computeWindow(records, machines, fromMs, toMs, config, shifts, nowMs) {
 
   perMachine.forEach((b) => {
     const a = unionMinutes(b.avail);
-    const u = unionMinutes(b.util);
+    // Utilisation loss only counts while the machine was available: time already
+    // lost to availability is never charged a second time.
+    const u = unionMinutes([...b.avail, ...b.util]) - a;
     const e = unionMinutes(b.ext);
+    // Overlapping breakdown bookings on one machine are one breakdown event.
+    const bd = segmentCount(b.breakdownIvs);
     availLoss += a;
     utilLoss += u;
     extMinutes += e;
-    breakdowns += b.breakdowns;
+    breakdowns += bd;
     const scheduled = scheduledPerMachine;
     const available = Math.max(0, scheduled - a);
     rows.push({
@@ -245,7 +261,7 @@ function computeWindow(records, machines, fromMs, toMs, config, shifts, nowMs) {
       availability_loss_hours: Math.round((a / 60) * 10) / 10,
       utilisation_loss_hours: Math.round((u / 60) * 10) / 10,
       external_hours: Math.round((e / 60) * 10) / 10,
-      breakdowns: b.breakdowns,
+      breakdowns: bd,
     });
   });
 
